@@ -34,11 +34,11 @@ devices.yaml  ->  main.py (menu)  ->  crud_operations.py  ->  SSH (Netmiko)  -> 
 
 | File | Purpose |
 |---|---|
-| `sourceCode/devices.yaml` | Device inventory and logins (nothing is hardcoded in the Python code) |
-| `sourceCode/main.py` | Interactive menu, input checks, delete confirmation |
-| `sourceCode/crud_operations.py` | Connection manager and all CRUD functions |
-| `sourceCode/requirements.txt` | Python dependencies |
-| `sourceCode/backups/` | Sample configuration backups |
+| `devices.yaml` | Device inventory and logins (nothing is hardcoded in the Python code) |
+| `main.py` | Interactive menu, input checks, delete confirmation |
+| `crud_operations.py` | Connection manager and all CRUD functions |
+| `requirements.txt` | Python dependencies |
+| `backups/` | Sample configuration backups |
 | `labFiles/` | EVE-NG lab export and topology diagram |
 | `docs/` | Technical report |
 
@@ -65,7 +65,7 @@ The EVE-NG VM and the Cisco IOSv / IOSvL2 images are **not included** in this re
 3. Install and run the tool:
 
 ```
-cd sourceCode
+cd netauto
 python -m venv netauto-env
 netauto-env\Scripts\activate
 pip install -r requirements.txt
