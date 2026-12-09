@@ -1,0 +1,3 @@
+netmiko
+pyyaml
+paramiko<4

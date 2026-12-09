@@ -1,0 +1,26 @@
+# devices.yaml - device inventory (no credentials are hardcoded in the Python code)
+# role: "router" or "switch"  (VLAN operations only run on switches)
+devices:
+  - name: R1
+    role: router
+    device_type: cisco_ios
+    host: 192.168.56.111
+    username: admin
+    password: secret
+    secret: cisco
+
+  - name: R2
+    role: router
+    device_type: cisco_ios
+    host: 192.168.56.112
+    username: admin
+    password: secret
+    secret: cisco
+
+  - name: SW1
+    role: switch
+    device_type: cisco_ios
+    host: 192.168.56.113
+    username: admin
+    password: secret
+    secret: cisco
