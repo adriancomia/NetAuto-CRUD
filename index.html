@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetAuto CRUD</title>
+<style>
+:root{--navy:#0b1f3a;--teal:#0f766e;--bg:#f4f7fa;--bd:#d9e2ec;--gray:#475569;--red:#dc2626;--blue:#2563eb;--amb:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--navy)}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{color:#2dd4bf}
+nav button{background:none;border:0;color:#cbd5e1;font-size:15px;padding:8px 14px;cursor:pointer;border-radius:8px}
+nav button.on{background:var(--teal);color:#fff}
+main{max-width:1000px;margin:20px auto;padding:0 16px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 6px;font-size:16px}p,li{color:var(--gray);line-height:1.5;margin:4px 0}
+.big{font-size:30px;font-weight:700;color:var(--teal)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#94a3b8;margin-right:6px}
+.dot.up{background:#16a34a}.dot.down{background:var(--red)}.tag{font-size:12px;background:#ccfbf1;color:#115e59;padding:2px 8px;border-radius:99px;font-weight:600}
+button.b{background:var(--teal);color:#fff;border:0;padding:9px 16px;border-radius:8px;font-size:15px;cursor:pointer}
+button.b:disabled{opacity:.5}.pill{border:1px solid var(--bd);background:#fff;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:15px;margin:0 6px 8px 0}
+.pill.on{background:var(--navy);color:#fff}label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;font-size:15px}
+pre{background:#0b1f3a;color:#a7f3d0;padding:14px;border-radius:10px;overflow:auto;max-height:420px;font-size:13px;white-space:pre-wrap;min-height:60px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1;min-width:260px}.chk{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-weight:400}.chk input{width:auto}
+code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-size:13px}
+</style></head><body>
+<header><div><h1>NetAuto CRUD</h1><small>Python · Netmiko · EVE-NG</small></div>
+<nav id="nav"><button data-t="dash" class="on">Dashboard</button><button data-t="run">Run actions</button><button data-t="bk">Backups</button><button data-t="about">How it works</button></nav></header>
+<main>
+<section id="dash" class="on">
+ <div class="grid"><div class="card"><div class="big">3</div><p>devices: 2 routers, 1 switch</p></div>
+ <div class="card"><div class="big">4</div><p>operations: Create, Read, Update, Delete</p></div>
+ <div class="card"><div class="big">17</div><p>actions, run on all devices at once</p></div>
+ <div class="card"><div class="big">SSH</div><p>encrypted login with Netmiko</p></div></div>
+ <div class="card"><h2>Devices <button class="b" id="chk" style="float:right;padding:5px 12px;font-size:13px">Check SSH</button></h2><div class="grid" id="devs"></div>
+ <p style="font-size:13px">Status = SSH port 22 answers. Green means the device is reachable.</p></div>
+ <div class="card"><h2>Topology</h2>
+ <svg viewBox="0 0 560 230" width="100%" role="img"><title>Topology</title>
+ <g stroke="#475569" stroke-width="2"><line x1="280" y1="70" x2="100" y2="150"/><line x1="280" y1="70" x2="280" y2="150"/><line x1="280" y1="70" x2="460" y2="150"/></g>
+ <rect x="190" y="20" width="180" height="50" rx="10" fill="#0b1f3a"/><text x="280" y="50" fill="#fff" font-size="15" text-anchor="middle">Cloud0 · 192.168.56.0/24</text>
+ <g fill="#0f766e"><rect x="30" y="150" width="140" height="62" rx="10"/><rect x="210" y="150" width="140" height="62" rx="10"/><rect x="390" y="150" width="140" height="62" rx="10"/></g>
+ <g fill="#fff" font-size="15" text-anchor="middle"><text x="100" y="177">R1 (IOSv)</text><text x="100" y="199" font-size="13">192.168.56.111</text>
+ <text x="280" y="177">SW1 (IOSvL2)</text><text x="280" y="199" font-size="13">192.168.56.113</text>
+ <text x="460" y="177">R2 (IOSv)</text><text x="460" y="199" font-size="13">192.168.56.112</text></g></svg></div>
+</section>
+
+<section id="run"><div class="card"><div id="cats"></div><div id="acts"></div><div class="row"><div><div id="info" class="card" style="background:#f0fdfa"></div><form id="form" onsubmit="return false"></form></div>
+<div><h3>Run on</h3><div id="pick"></div><br><button class="b" id="go">Run</button><p id="warn" style="color:var(--red)"></p></div></div></div>
+<div class="card"><h2>Output</h2><pre id="out">Pick an action and press Run.</pre></div></section>
+
+<section id="bk"><div class="card"><h2>Config backups <button class="b" id="rb" style="float:right;padding:5px 12px;font-size:13px">Refresh</button></h2>
+<p>Made with Read &gt; Backup running-config. Each file is a full copy of a device configuration.</p><div id="files"></div></div>
+<div class="card"><h2>File content</h2><pre id="fc">Click a file.</pre></div></section>
+
+<section id="about"><div class="grid">
+<div class="card"><h3>Flow</h3><p><code>devices.yaml</code> → <code>main.py</code> / this page → <code>crud_operations.py</code> → SSH (Netmiko) → R1, R2, SW1</p></div>
+<div class="card"><h3>Every change = 3 steps</h3><ol><li>Send config <code>send_config_set()</code></li><li>Save <code>save_config()</code> (write memory)</li><li>Verify with a show command</li></ol></div>
+<div class="card"><h3>Safety</h3><ul><li>Delete asks for confirmation</li><li>Management interface is protected</li><li>Cannot delete the login user or default VLANs</li><li>A dead device is reported, the rest continue</li></ul></div>
+<div class="card"><h3>Why Loopback for tests?</h3><p>It is virtual and always up, so it cannot cut the connection.</p></div>
+<div class="card"><h3>SSH problem we solved</h3><p>Old IOSv only offers old key exchange. Newest Paramiko refuses it, so we use <code>paramiko&lt;4</code>.</p></div>
+<div class="card"><h3>Requirements met</h3><p>YAML inventory, CLI + web menu, 2+ actions per CRUD type, try/except, save after change, auto verification.</p></div>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),CI=[
+{m:"send_command()",d:"Looks at the device and changes nothing.",c:"show ip interface brief · show ip route · show vlan brief · show running-config"},
+{m:"send_config_set()",d:"Adds new configuration, saves it and verifies it.",c:"interface Loopback · vlan · ip route · router ospf · username"},
+{m:"send_config_set()",d:"Changes an existing setting, saves it and verifies it.",c:"ip address · description · shutdown · ip ospf cost"},
+{m:"send_config_set()",d:"Removes configuration (the same command with no in front). Asks to confirm.",c:"no interface · no vlan · no ip route · no username"}];
+let INFO,cat=0,act=0;
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button,section").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on");if(b.dataset.t=="bk")files()});
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+async function status(){let s=await j("/api/status");s.forEach(x=>{let e=$("#st-"+x.name);if(e){e.className="dot "+(x.ssh?"up":"down");e.nextSibling.textContent=x.ssh?"SSH reachable":"not reachable"}})}
+function cats(){$("#cats").innerHTML=INFO.cats.map((c,i)=>`<button class="pill ${i==cat?"on":""}" onclick="cat=${i};act=0;cats()">${c.name}</button>`).join("");
+ $("#acts").innerHTML=INFO.cats[cat].actions.map((a,i)=>`<button class="pill ${i==act?"on":""}" onclick="act=${i};cats()">${a.label}</button>`).join("");
+ const a=INFO.cats[cat].actions[act],c=CI[cat];
+ $("#info").innerHTML=`<b>${a.label}</b> <span class="tag">${c.m}</span><p>${c.d}</p><p><code>${c.c}</code></p>${a.switch_only?"<p>Switch only: routers are skipped.</p>":""}`;
+ $("#form").innerHTML=a.specs.map(([n,p,k])=>`<label>${p}</label>`+(k=="state"?`<select name="${n}"><option>shutdown</option><option>no shutdown</option></select>`:`<input name="${n}" type="${k=="secret"?"password":(k=="int"||k=="priv")?"number":"text"}" autocomplete="off">`)).join("")}
+async function init(){INFO=await j("/api/info");
+ $("#devs").innerHTML=INFO.devices.map(d=>`<div class="card" style="margin:0"><h3>${d.name} <span class="tag">${d.role}</span></h3><p>${d.host}</p><p>${d.device_type} · user ${d.username}</p><p><span class="dot" id="st-${d.name}"></span><span>checking…</span></p></div>`).join("");
+ $("#pick").innerHTML=INFO.devices.map(d=>`<label class="chk"><input type="checkbox" value="${d.name}" checked>${d.name}</label>`).join("");
+ cats();status()}
+$("#chk").onclick=status;
+$("#go").onclick=async()=>{const a=INFO.cats[cat].actions[act],devs=[...document.querySelectorAll("#pick input:checked")].map(x=>x.value),p={};
+ new FormData($("#form")).forEach((v,k)=>p[k]=v);$("#warn").textContent="";
+ if(!devs.length){$("#warn").textContent="Select at least one device.";return}
+ if(a.dangerous&&!confirm("This removes configuration on: "+devs.join(", ")+". Continue?"))return;
+ $("#go").disabled=true;$("#out").textContent="Running on "+devs.join(", ")+" ... (can take a few seconds per device)";
+ const r=await j("/api/run",{method:"POST",body:JSON.stringify({cat,act,params:p,devices:devs})});
+ $("#out").textContent=r.error?"Error: "+r.error:r.output;$("#go").disabled=false};
+async function files(){const f=await j("/api/backups");$("#files").innerHTML=f.length?f.map(n=>`<button class="pill" onclick="show('${n}')">${n}</button>`).join(""):"<p>No backups yet. Use Run actions &gt; Read &gt; Backup running-config.</p>"}
+async function show(n){const r=await j("/api/backup/"+encodeURIComponent(n));$("#fc").textContent=r.text||r.error}
+$("#rb").onclick=files;init();
+</script></body></html>

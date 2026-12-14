@@ -168,7 +168,22 @@ def submenu(title, actions, selected):
     input("\nDone. Press Enter to return to the menu...")   # keep the output on screen
 
 
+def check_paramiko():
+    """Paramiko 4+ cannot talk to the old IOSv SSH settings. Warn early."""
+    try:
+        import paramiko
+    except ImportError:
+        return True
+    if int(paramiko.__version__.split(".")[0]) >= 4:
+        print(f"[!] Paramiko {paramiko.__version__} is too new for the IOSv SSH settings.")
+        print('    Fix:  pip install "paramiko<4"   then start the program again.')
+        return False
+    return True
+
+
 def main():
+    if not check_paramiko():
+        return
     devices = load_devices()
     selected = list(devices)
     while True:
